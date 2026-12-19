@@ -1,0 +1,146 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HireSense | AI Resume Screening</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Hire<span>Sense.</span></div>
+
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}" class="active">Home</a></li>
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('upload') }}">Screen Resume</a></li>
+        </ul>
+
+        <a href="{{ url_for('upload') }}" class="nav-button">Get Started</a>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <span class="tag">AI POWERED RECRUITMENT</span>
+
+                <h1>Find the Right Talent<br>
+                    <span>With Intelligent AI.</span>
+                </h1>
+
+                <p>
+                    Simplify recruitment with our intelligent resume screening
+                    system. Upload resumes, analyze candidate skills, and
+                    classify profiles using Machine Learning.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{{ url_for('upload') }}" class="primary-button">
+                        Screen Resumes →
+                    </a>
+
+                    <a href="{{ url_for('dashboard') }}" class="secondary-button">
+                        View Dashboard
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div>
+                        <h2>3</h2>
+                        <p>ML Algorithms</p>
+                    </div>
+                    <div>
+                        <h2>TF-IDF</h2>
+                        <p>Text Processing</p>
+                    </div>
+                    <div>
+                        <h2>AI</h2>
+                        <p>Resume Analysis</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="visual-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="small-label">AI ANALYSIS</span>
+                            <h3>Candidate Overview</h3>
+                        </div>
+                        <span class="status">● Active</span>
+                    </div>
+
+                    <div class="candidate">
+                        <div class="avatar">JD</div>
+                        <div>
+                            <h4>Candidate Profile</h4>
+                            <p>Resume Analysis</p>
+                        </div>
+                    </div>
+
+                    <div class="analysis-box">
+                        <p>Predicted Category</p>
+                        <h2>Data Science</h2>
+                        <div class="progress">
+                            <div></div>
+                        </div>
+                        <span>Illustrative preview only</span>
+                    </div>
+
+                    <div class="skills">
+                        <span>Python</span>
+                        <span>Machine Learning</span>
+                        <span>SQL</span>
+                    </div>
+                </div>
+
+                <div class="floating-icon">✦</div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="section-heading">
+                <span class="tag">OUR FEATURES</span>
+                <h2>Smarter Recruitment Starts Here</h2>
+                <p>Powerful tools to simplify your resume screening process.</p>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3>Resume Upload</h3>
+                    <p>Upload PDF, DOCX, and TXT resumes for automated text analysis.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3>AI Classification</h3>
+                    <p>Use machine learning algorithms to classify resumes into job categories.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Performance Dashboard</h3>
+                    <p>Explore model evaluation metrics and classification results.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <h2>Ready to simplify resume screening?</h2>
+            <p>Start analyzing resumes with your machine learning model.</p>
+            <a href="{{ url_for('upload') }}" class="primary-button">Start Screening →</a>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 HireSense | AI Resume Screening System</p>
+        <p>Built with Python, Flask, NLP & Machine Learning</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HireSense | Candidate Ranking</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            color: white;
+
+            background:
+                linear-gradient(
+                    rgba(2, 12, 40, 0.82),
+                    rgba(2, 12, 40, 0.88)
+                ),
+                url("/static/images/dashboard-bg.png");
+
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        /* NAVBAR */
+
+        nav {
+            background: rgba(3, 18, 52, 0.95);
+            padding: 20px 35px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav h2 {
+            font-size: 26px;
+        }
+
+        nav h2 span {
+            color: #00c8ff;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #00c8ff;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .heading h1 span {
+            color: #00c8ff;
+        }
+
+        .heading p {
+            color: #d5e8ff;
+            line-height: 1.6;
+        }
+
+        /* SUMMARY CARDS */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: rgba(255,255,255,0.96);
+            color: #102448;
+            padding: 24px;
+            border-radius: 14px;
+
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .summary-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h2 {
+            color: #0879db;
+            font-size: 29px;
+        }
+
+        /* TABLE */
+
+        .table-card {
+            background: rgba(255,255,255,0.97);
+            color: #102448;
+            padding: 25px;
+            border-radius: 15px;
+
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        .table-card h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #eaf3ff;
+            color: #075bb0;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            color: #34445e;
+            border-bottom: 1px solid #e3eaf3;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: #f4f8ff;
+        }
+
+        .rank {
+            font-weight: bold;
+            color: #0879db;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #0879db;
+        }
+
+        /* PROGRESS BAR */
+
+        .progress-bg {
+            width: 140px;
+            height: 10px;
+            background: #e1e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                #0879db,
+                #00c8ff
+            );
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        /* SKILLS */
+
+        .skills {
+            max-width: 250px;
+            line-height: 1.6;
+            font-size: 13px;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 20px 0;
+        }
+
+        /* BUTTON */
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 22px;
+            background: #0879db;
+            color: white;
+            padding: 12px 22px;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #005bb5;
+        }
+
+        /* NOTICE */
+
+        .notice {
+            margin-top: 20px;
+            color: #d5e8ff;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #d5e8ff;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 750px) {
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                flex-direction: column;
+            }
+
+            nav a {
+                margin: 5px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav>
+
+        <h2>Hire<span>Sense</span></h2>
+
+        <div>
+
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+            <a href="{{ url_for('upload') }}">Upload Resumes</a>
+
+            <a href="{{ url_for('job_match') }}">Job Match</a>
+
+            <a href="{{ url_for('ranking') }}">Ranking</a>
+
+            <a href="{{ url_for('logout') }}">Logout</a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- MAIN CONTAINER -->
+
+    <main class="container">
+
+        <!-- HEADING -->
+
+        <section class="heading">
+
+            <h1>
+                🏆 Candidate <span>Ranking System</span>
+            </h1>
+
+            <p>
+                View candidates ranked according to their
+                keyword match score against the job description.
+            </p>
+
+        </section>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <section class="summary">
+
+            <div class="summary-card">
+
+                <h3>Total Candidates</h3>
+
+                <h2>{{ results|length }}</h2>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>Highest Match Score</h3>
+
+                <h2>
+
+                    {% if results and results[0].get('match_score') is not none %}
+
+                        {{ "%.2f"|format(results[0].get('match_score')|float) }}%
+
+                    {% else %}
+
+                        --
+
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>Ranking Status</h3>
+
+                <h2 style="font-size:22px;">
+
+                    {% if has_match %}
+
+                        Completed
+
+                    {% else %}
+
+                        Pending
+
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- CANDIDATE RANKING TABLE -->
+
+        <section class="table-card">
+
+            <h2>Candidate Ranking Details</h2>
+
+            {% if results %}
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Rank</th>
+
+                            <th>Resume Name</th>
+
+                            <th>Predicted Category</th>
+
+                            <th>Match Score</th>
+
+                            <th>Progress</th>
+
+                            <th>Matched Skills</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for result in results %}
+
+                            <tr>
+
+                                <!-- RANK -->
+
+                                <td class="rank">
+
+                                    {% if loop.index == 1 %}
+
+                                        🥇 1
+
+                                    {% elif loop.index == 2 %}
+
+                                        🥈 2
+
+                                    {% elif loop.index == 3 %}
+
+                                        🥉 3
+
+                                    {% else %}
+
+                                        {{ loop.index }}
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- RESUME NAME -->
+
+                                <td>
+
+                                    {{ result.get('filename', 'Unknown') }}
+
+                                </td>
+
+
+                                <!-- CATEGORY -->
+
+                                <td>
+
+                                    {{ result.get('category', 'Unknown') }}
+
+                                </td>
+
+
+                                <!-- MATCH SCORE -->
+
+                                <td class="score">
+
+                                    {% if result.get('match_score') is not none %}
+
+                                        {{ "%.2f"|format(result.get('match_score')|float) }}%
+
+                                    {% else %}
+
+                                        Not matched
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- PROGRESS BAR -->
+
+                                <td>
+
+                                    {% if result.get('match_score') is not none %}
+
+                                        <div class="progress-bg">
+
+                                            <div
+                                                class="progress-fill"
+                                                data-score="{{ result.get('match_score') }}">
+                                            </div>
+
+                                        </div>
+
+                                    {% else %}
+
+                                        --
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- MATCHED SKILLS -->
+
+                                <td class="skills">
+
+                                    {% if result.get('matched_skills') %}
+
+                                        {{ result.get('matched_skills')|join(', ') }}
+
+                                    {% else %}
+
+                                        No matched skills
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            {% else %}
+
+                <p class="empty">
+
+                    No candidates are available for ranking.
+
+                    Please upload resumes and complete Job Matching first.
+
+                </p>
+
+            {% endif %}
+
+
+            <!-- BACK BUTTON -->
+
+            <a href="{{ url_for('job_match') }}" class="back-btn">
+
+                Back to Job Matching
+
+            </a>
+
+        </section>
+
+
+        <!-- NOTE -->
+
+        <p class="notice">
+
+            Note: Candidate ranking is based on keyword overlap between
+            extracted resume skills and the job description. It is a
+            preliminary matching indicator, not a validated measure
+            of candidate suitability.
+
+        </p>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        © 2026 HireSense | AI-Powered Resume Screening System
+
+    </footer>
+
+
+    <!-- JAVASCRIPT PROGRESS BAR -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const bars = document.querySelectorAll(".progress-fill");
+
+            bars.forEach(function (bar) {
+
+                let score = parseFloat(
+                    bar.getAttribute("data-score")
+                );
+
+                if (isNaN(score)) {
+                    score = 0;
+                }
+
+                score = Math.min(
+                    Math.max(score, 0),
+                    100
+                );
+
+                bar.style.width = score + "%";
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>
